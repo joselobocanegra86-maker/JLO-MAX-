@@ -24,6 +24,17 @@ function parseAttributes(header) {
   return out;
 }
 
+function findExtInfComma(line) {
+  let quote = "";
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (quote) { if (char === quote) quote = ""; }
+    else if (char === '"' || char === "'") quote = char;
+    else if (char === ",") return i;
+  }
+  return -1;
+}
+
 function parseList(input) {
   if (typeof input !== "string") throw new Error("La respuesta M3U no es texto.");
   const text = input.replace(/^\uFEFF/, "");
@@ -34,7 +45,7 @@ function parseList(input) {
     const line = raw.trim();
     if (!line) continue;
     if (line.startsWith("#EXTINF:")) {
-      const comma = line.indexOf(",");
+      const comma = findExtInfComma(line);
       const head = comma < 0 ? line : line.slice(0, comma);
       const attrs = parseAttributes(head);
       pending = {
@@ -156,7 +167,7 @@ export async function search(query) {
   const request = typeof query === "string" ? { q: query, type: "any" } : (query || {});
   const terms = [request.q, request.originalTitle, ...(Array.isArray(request.altTitles) ? request.altTitles : [])]
     .filter(value => typeof value === "string" && value.trim())
-    .map(value => value.trim());
+    .map(value => titleKey(value)).filter(Boolean);
   if (!terms.length) return [];
 
   const entries = await loadAll();
@@ -164,7 +175,7 @@ export async function search(query) {
   for (const item of entries) {
     if (item.kind === "live") continue;
     const haystack = titleKey([item.name, item.group, item.title].join(" "));
-    if (!terms.some(term => haystack.includes(titleKey(term)))) continue;
+    if (!terms.some(term => haystack.includes(term))) continue;
 
     if (item.kind === "series") {
       const key = item.sourceId + ":" + titleKey(item.title);
