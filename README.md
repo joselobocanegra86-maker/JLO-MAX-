@@ -2,6 +2,10 @@
 
 Plugin de entretenimiento para Kino y aplicaciones compatibles con su protocolo. La experiencia principal prioriza películas y series en español latino; canales en vivo y deportes son secciones complementarias. Las fuentes son listas que agrega la propia persona.
 
+## Adaptación experimental para Stremio
+
+Se inició una segunda implementación independiente en `stremio/`, basada en un Cloudflare Worker y Workers KV. Conserva el plugin Kino original y no depende de GitHub Actions. Esta adaptación es experimental: requiere crear el Worker y el binding KV en Cloudflare, y aún está pendiente de validación formal y pruebas en Android TV. Consulta `stremio/README.md` antes de desplegar.
+
 ## Versión 0.4.0
 
 ### Experiencia JLO MAX
