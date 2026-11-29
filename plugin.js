@@ -280,6 +280,87 @@ export async function liveChannels({ categoryId, cursor }) {
   };
 }
 
+
+function xmlText(value) {
+  return String(value || "")
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .trim();
+}
+
+function xmlTag(block, tag) {
+  const match = block.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i"));
+  return match ? xmlText(match[1].replace(/<[^>]+>/g, "")) : "";
+}
+
+function xmlAttribute(tag, name) {
+  const match = tag.match(new RegExp("\\b" + name + '=["\\']([^"\\']*)["\\']', "i"));
+  return match ? xmlText(match[1]) : "";
+}
+
+function xmltvTime(value) {
+  const match = String(value || "").match(/^(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})?\\s*([+-]\\d{4}|Z)?$/);
+  if (!match) return NaN;
+  const [, y, mo, d, h, mi, sec = "00", zone = "+0000"] = match;
+  const local = Date.UTC(Number(y), Number(mo)-1, Number(d), Number(h), Number(mi), Number(sec));
+  if (zone === "Z") return local;
+  const sign = zone[0] === "-" ? -1 : 1;
+  const offset = zone === "+0000" || zone === "-0000" ? 0 : sign * (Number(zone.slice(1,3))*60 + Number(zone.slice(3,5)));
+  return local - offset * 60000;
+}
+
+export async function guide({ channelIds, from, to }) {
+  const requested = Array.isArray(channelIds) ? channelIds.slice(0, 50) : [];
+  if (!requested.length || !Number.isFinite(from) || !Number.isFinite(to) || to <= from || to - from > 86400000) return [];
+  const wanted = new Set(requested);
+  const sources = getSources();
+  const bySource = new Map();
+  for (const channelId of requested) {
+    const match = String(channelId).match(/^jlochannel-(\\d+)-(\\d+)$/);
+    if (!match) continue;
+    const sourceId = Number(match[1]);
+    const index = Number(match[2]);
+    const source = sources.find(item => item.id === sourceId);
+    if (!source || !source.epg) continue;
+    if (!bySource.has(sourceId)) bySource.set(sourceId, { source, indexes: new Map() });
+    bySource.get(sourceId).indexes.set(index, channelId);
+  }
+
+  const results = await Promise.all(Array.from(bySource.values()).map(async group => {
+    try {
+      const [entries, response] = await Promise.all([
+        loadSource(group.source),
+        kino.fetch(group.source.epg, { method: "GET", timeoutMs: 10000 })
+      ]);
+      if (!response.ok) return [];
+      const xml = response.text();
+      const programmes = [];
+      const re = /<programme\\b([^>]*)>([\\s\\S]*?)<\\/programme>/gi;
+      let match;
+      while ((match = re.exec(xml)) !== null) {
+        const tvgChannel = xmlAttribute(match[1], "channel");
+        const start = xmltvTime(xmlAttribute(match[1], "start"));
+        const end = xmltvTime(xmlAttribute(match[1], "stop"));
+        if (!tvgChannel || !Number.isFinite(start) || !Number.isFinite(end) || end <= from || start >= to) continue;
+        const entryIndex = entries.findIndex(entry => entry.tvgId && entry.tvgId === tvgChannel);
+        if (entryIndex < 0) continue;
+        const channelId = group.indexes.get(entryIndex);
+        if (!channelId || !wanted.has(channelId)) continue;
+        const title = xmlTag(match[2], "title");
+        if (!title) continue;
+        const description = xmlTag(match[2], "desc");
+        programmes.push({ channelId, title, start, end, ...(description ? { description: description.slice(0, 1000) } : {}) });
+      }
+      return programmes;
+    } catch (_) {
+      return [];
+    }
+  }));
+  return results.flat().sort((a, b) => a.start - b.start).slice(0, 2000);
+}
+
 export async function settingsStatus() {
   const count = getSources().length;
   return {
