@@ -257,7 +257,7 @@ export async function liveCategories() {
 }
 
 export async function liveChannels({ categoryId, cursor }) {
-  const match = String(categoryId || "").match(/^jlo-source-(\\d+)$/);
+  const match = String(categoryId || "").match(/^jlo-source-(\d+)$/);
   if (!match) return { items: [] };
   const sourceId = Number(match[1]);
   const source = getSources().find(item => item.id === sourceId);
