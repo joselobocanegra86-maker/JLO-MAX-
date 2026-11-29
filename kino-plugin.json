@@ -1,17 +1,27 @@
 {
   "id": "jlo-max",
   "name": "JLO MAX",
-  "version": "0.3.5",
-  "apiVersion": 6,
+  "version": "0.3.6",
+  "apiVersion": 9,
   "entry": "plugin.js",
   "description": "Películas, series y canales desde tus propias listas M3U.",
   "author": "joselobocanegra86-maker",
   "homepage": "https://github.com/joselobocanegra86-maker/JLO-MAX-",
   "hosts": [],
-  "capabilities": ["home", "search", "episodes", "resolve", "channels"],
+  "capabilities": [
+    "home",
+    "search",
+    "episodes",
+    "resolve",
+    "channels"
+  ],
   "liveStreamHosts": "any",
   "streamHosts": "any",
-  "categories": ["movies", "series", "live"],
+  "categories": [
+    "movies",
+    "series",
+    "live"
+  ],
   "color": "#269FE8",
   "settings": [
     {
@@ -20,12 +30,38 @@
       "type": "list",
       "max": 20,
       "fields": [
-        { "key": "name", "label": "Nombre", "type": "text", "hint": "Ej. Mi catálogo latino", "required": true },
-        { "key": "url", "label": "URL M3U", "type": "url", "hint": "Pega el enlace HTTPS de tu lista", "required": true },
-        { "key": "epg", "label": "EPG XMLTV", "type": "url", "hint": "Opcional" }
+        {
+          "key": "name",
+          "label": "Nombre",
+          "type": "text",
+          "hint": "Ej. Mi catálogo latino",
+          "required": true
+        },
+        {
+          "key": "url",
+          "label": "URL M3U",
+          "type": "url",
+          "hint": "Pega el enlace HTTPS de tu lista",
+          "required": true
+        },
+        {
+          "key": "epg",
+          "label": "EPG XMLTV",
+          "type": "url",
+          "hint": "Opcional"
+        }
       ]
     },
-    { "key": "sourceStatus", "label": "Estado de las fuentes", "type": "status" },
-    { "key": "checkSources", "label": "Comprobar mis listas", "type": "action" }
-  ]
+    {
+      "key": "sourceStatus",
+      "label": "Estado de las fuentes",
+      "type": "status"
+    },
+    {
+      "key": "checkSources",
+      "label": "Comprobar mis listas",
+      "type": "action"
+    }
+  ],
+  "fetchHosts": "any"
 }
