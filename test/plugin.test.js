@@ -31,6 +31,33 @@ const path = require("node:path");
   const source = fs.readFileSync(path.join(__dirname, "..", "plugin.js"), "utf8");
   const plugin = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
 
+  const homeRows = await plugin.home();
+  assert.equal(homeRows.length, 3);
+  assert.equal(homeRows[0].title, "Películas");
+  assert.equal(homeRows[1].title, "Series");
+  assert.equal(homeRows[2].title, "En vivo");
+
+  const loadingScreen = await plugin.screen({ state: { loaded: false } });
+  assert.equal(loadingScreen.type, "Scaffold");
+  assert.equal(loadingScreen.body.children[0].type, "Skeleton");
+
+  const openedScreen = await plugin.screenEvent({ name: "open", state: {} });
+  assert.equal(openedScreen.state.loaded, true);
+  assert.equal(openedScreen.state.catalog.movies.length, 1);
+  assert.equal(openedScreen.state.catalog.series.length, 1);
+  assert.equal(openedScreen.state.catalog.live.length, 1);
+
+  const renderedScreen = await plugin.screen({ state: openedScreen.state });
+  assert.equal(renderedScreen.type, "Scaffold");
+  assert.equal(renderedScreen.bottomNavigationBar.items.length, 5);
+
+  const searchScreen = await plugin.screenEvent({
+    name: "search",
+    state: { ...openedScreen.state, inputs: { q: "Dune" } }
+  });
+  assert.equal(searchScreen.state.results.length, 1);
+  assert.equal(searchScreen.state.results[0].title, "Dune 2021");
+
   const categories = await plugin.liveCategories();
   assert.equal(categories.length, 1);
   assert.equal(categories[0].id, "jlo-source-0");
