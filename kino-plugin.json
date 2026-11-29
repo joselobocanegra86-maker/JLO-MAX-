@@ -1,7 +1,7 @@
 {
   "id": "jlo-max",
   "name": "JLO MAX",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "apiVersion": 6,
   "entry": "plugin.js",
   "description": "Películas, series y canales desde tus propias listas M3U.",
