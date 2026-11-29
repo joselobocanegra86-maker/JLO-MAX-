@@ -157,8 +157,180 @@ async function getEntry(ref) {
   return entry;
 }
 
+function screenCatalog(entries) {
+  const movies = [];
+  const series = [];
+  const live = [];
+  const seenSeries = new Set();
+
+  for (const item of entries) {
+    if (item.kind === "movie") {
+      movies.push({
+        id: "jlomovie-" + item.sourceId + "-" + item.entryIndex,
+        ref: item.ref,
+        title: item.title,
+        kind: "movie",
+        ...(safeImage(item.logo) ? { poster: safeImage(item.logo) } : {}),
+        lang: item.language || "es",
+        badges: [item.sourceName || "Lista personal"]
+      });
+    } else if (item.kind === "series") {
+      const key = item.sourceId + ":" + titleKey(item.title);
+      if (seenSeries.has(key)) continue;
+      seenSeries.add(key);
+      series.push({
+        id: "jloseries-" + item.sourceId + "-" + item.entryIndex,
+        ref: "jlo-series:" + item.sourceId + ":" + encodeURIComponent(titleKey(item.title)),
+        title: item.title,
+        kind: "series",
+        ...(safeImage(item.logo) ? { poster: safeImage(item.logo) } : {}),
+        lang: item.language || "es",
+        badges: [item.sourceName || "Lista personal"]
+      });
+    } else if (item.kind === "live") {
+      live.push({
+        id: "jlochannel-" + item.sourceId + "-" + item.entryIndex,
+        ref: "jlo-live:" + item.sourceId + ":" + item.entryIndex,
+        title: item.name || item.tvgName || "Canal sin nombre",
+        kind: "live",
+        ...(safeImage(item.logo) ? { poster: safeImage(item.logo) } : {}),
+        badges: [item.sourceName || "Lista personal"]
+      });
+    }
+  }
+  return { movies: movies.slice(0, 80), series: series.slice(0, 80), live: live.slice(0, 80) };
+}
+
 export async function home() {
-  return [];
+  const catalog = screenCatalog(await loadAll());
+  const rows = [];
+  if (catalog.movies.length) rows.push({ id: "jlo-movies", title: "Películas", items: catalog.movies.slice(0, 24) });
+  if (catalog.series.length) rows.push({ id: "jlo-series", title: "Series", items: catalog.series.slice(0, 24) });
+  if (catalog.live.length) rows.push({ id: "jlo-live", title: "En vivo", items: catalog.live.slice(0, 24) });
+  return rows;
+}
+
+function screenText(text, style, color) {
+  return { type: "Text", text, ...(style ? { style } : {}), ...(color ? { color } : {}) };
+}
+
+function screenRail(title, items) {
+  return items && items.length ? { type: "titleRail", title, items: items.slice(0, 18) } : null;
+}
+
+function screenGrid(items) {
+  return items && items.length
+    ? { type: "titleGrid", columns: { compact: 2, medium: 4, expanded: 5 }, items: items.slice(0, 60) }
+    : { type: "emptyState", title: "Todavía no hay contenido", text: "Agrega una lista M3U en los ajustes de JLO MAX para llenar este catálogo.", icon: "movie" };
+}
+
+function screenBody(state) {
+  const tab = state.tab || "home";
+  const catalog = state.catalog || { movies: [], series: [], live: [] };
+  if (state.query && state.results) {
+    return [
+      screenText("RESULTADOS DE BÚSQUEDA", "overline", "muted"),
+      screenText("“" + state.query + "”", "h2"),
+      screenGrid(state.results)
+    ];
+  }
+  if (tab === "movies") {
+    return [screenText("PELÍCULAS", "overline", "muted"), screenText("Tu cine", "h2"), screenGrid(catalog.movies)];
+  }
+  if (tab === "series") {
+    return [screenText("SERIES", "overline", "muted"), screenText("Temporadas y episodios", "h2"), screenGrid(catalog.series)];
+  }
+  if (tab === "live") {
+    return [screenText("TELEVISIÓN", "overline", "muted"), screenText("En vivo", "h2"), screenGrid(catalog.live)];
+  }
+  if (tab === "settings") {
+    return [
+      screenText("CONFIGURACIÓN", "overline", "muted"),
+      screenText("Tus fuentes", "h2"),
+      screenText("Agrega hasta 20 listas M3U y una guía XMLTV opcional por fuente.", "body"),
+      { type: "settings", keys: ["sources"], onSaved: "settingsSaved" },
+      { type: "Button", labelText: "Comprobar mis listas", labelTextEn: "Check my playlists", icon: "refresh", onPressed: "checkSources" }
+    ];
+  }
+  const children = [
+    { type: "Card", variant: "filled", padding: 24, children: [
+      screenText("JLO MAX  /  ENTRETENIMIENTO", "overline", "primary"),
+      screenText("Tu próximo maratón empieza aquí.", "h2"),
+      screenText("Películas, series y televisión en un solo lugar.", "body", "muted")
+    ] },
+    { type: "TextField", key: "q", labelText: "Buscar películas, series o canales", labelTextEn: "Search movies, series or channels", onSubmitted: "search" },
+    screenRail("Películas para descubrir", catalog.movies),
+    screenRail("Series", catalog.series),
+    screenRail("Canales en vivo", catalog.live)
+  ];
+  return children.filter(Boolean);
+}
+
+export async function screen({ state }) {
+  const tab = state.tab || "home";
+  if (!state.loaded) {
+    return {
+      type: "Scaffold",
+      appBar: { type: "AppBar", title: "JLO MAX" },
+      body: { type: "Column", padding: 24, gap: 16, children: [
+        { type: "Skeleton", shape: "card", lines: 2 },
+        { type: "Skeleton", shape: "text", lines: 1 },
+        { type: "Skeleton", shape: "card", lines: 3 }
+      ] }
+    };
+  }
+  const labels = { home: "Inicio", movies: "Películas", series: "Series", live: "En vivo", settings: "Ajustes" };
+  return {
+    type: "Scaffold",
+    appBar: { type: "AppBar", title: "JLO MAX", subtitle: labels[tab] || "Entretenimiento" },
+    body: { type: "SingleChildScrollView", key: "jlo-body-" + tab, padding: { compact: 16, medium: 22, expanded: 28 }, gap: 16, children: screenBody(state) },
+    bottomNavigationBar: {
+      type: "NavigationBar",
+      value: tab,
+      onChanged: "tab",
+      items: [
+        { key: "home", icon: "home", label: "Inicio" },
+        { key: "movies", icon: "movie", label: "Películas" },
+        { key: "series", icon: "tv", label: "Series" },
+        { key: "live", icon: "live_tv", label: "En vivo" },
+        { key: "settings", icon: "settings", label: "Ajustes" }
+      ]
+    }
+  };
+}
+
+export async function screenEvent({ name, value, state, lang }) {
+  if (name === "open") {
+    const entries = await loadAll();
+    const catalog = screenCatalog(entries);
+    return {
+      state: {
+        loaded: true,
+        catalog,
+        sourceCount: getSources().length,
+        itemCount: entries.length,
+        tab: state.tab || "home"
+      }
+    };
+  }
+  if (name === "tab") return { state: { tab: String(value || "home"), query: "", results: null } };
+  if (name === "search") {
+    const query = String(state.inputs && state.inputs.q || "").trim();
+    if (!query) return { toast: "Escribe algo para buscar." };
+    const needle = titleKey(query);
+    const catalog = state.catalog || { movies: [], series: [], live: [] };
+    const all = [...catalog.movies, ...catalog.series, ...catalog.live];
+    const results = all.filter(item => titleKey(item.title).includes(needle)).slice(0, 60);
+    return { state: { query, results }, toast: results.length ? results.length + " resultado(s)" : "No encontramos coincidencias." };
+  }
+  if (name === "settingsSaved") {
+    return { state: { loaded: false, query: "", results: null }, toast: "Fuentes guardadas. Actualiza el catálogo al volver a Inicio." };
+  }
+  if (name === "checkSources") {
+    const result = await action("checkSources");
+    return { toast: result && result.message ? result.message : "No se pudo comprobar las listas." };
+  }
+  return null;
 }
 
 export async function search(query) {
