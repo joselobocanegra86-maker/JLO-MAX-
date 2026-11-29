@@ -69,7 +69,7 @@ export async function action(key) {
       });
 
       // Algunos proveedores no implementan HEAD; se prueba GET en esos casos.
-      if (response.status === 405 || response.status === 501) {
+      if (!response.ok && response.status !== 404) {
         response = await kino.fetch(source.url, {
           method: "GET",
           timeoutMs: 15000
