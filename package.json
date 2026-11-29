@@ -1,6 +1,6 @@
 {
   "name": "jlo-max",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "private": true,
   "description": "JLO MAX — M3U VOD catalog and Kino/Zuper TV plugin",
   "scripts": {
