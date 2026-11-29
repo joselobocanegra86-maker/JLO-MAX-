@@ -1,7 +1,7 @@
 {
   "id": "jlo-max",
   "name": "JLO MAX",
-  "version": "0.3.7",
+  "version": "0.4.0",
   "apiVersion": 9,
   "entry": "plugin.js",
   "description": "Películas, series y canales desde tus propias listas M3U.",
@@ -63,5 +63,29 @@
       "type": "action"
     }
   ],
-  "fetchHosts": "any"
+  "fetchHosts": "any",
+  "theme": {
+    "accent": "#20A7E8",
+    "onAccent": "#06111A",
+    "background": "#070B12",
+    "surface": "#111B27",
+    "highlight": "#78D7FF"
+  },
+  "enhancements": {
+    "14": {
+      "capabilities": [
+        "screen"
+      ],
+      "screen": {
+        "label": "JLO MAX",
+        "labelEn": "JLO MAX",
+        "icon": "movie",
+        "menuOpens": "screen",
+        "opensFrom": [
+          "menu"
+        ],
+        "settingsIn": "both"
+      }
+    }
+  }
 }
