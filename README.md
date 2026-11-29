@@ -2,14 +2,14 @@
 
 Plugin de entretenimiento para Zuper TV/Kino. Prioriza películas y series; también entrega canales en vivo mediante el soporte M3U nativo de Kino.
 
-## Versión 0.3.5 — catálogo VOD experimental
+## Versión 0.3.6 — catálogo VOD experimental
 
-- Agrega hasta 20 listas M3U por URL HTTPS.
+- Agrega hasta 20 listas M3U por URL HTTPS.\n- Usa `fetchHosts: any` (apiVersion 9) para consultar las URLs públicas que la persona configure, sujeto al consentimiento de Kino.
 - La búsqueda consulta las listas configuradas y separa películas, series y canales.
 - Reconoce series con nombres S01E02, 1x02 y "Temporada 1 Episodio 2".
 - Agrupa episodios por serie y temporada para la vista de Kino.
 - Resuelve el enlace original de cada película/episodio para que Kino intente reproducirlo.
-- Las listas de canales siguen usando el parser y reproductor nativos de Kino.
+- Los canales se leen y paginan desde el plugin (hasta 500 por página), y se entregan a Kino como canales individuales.
 - Comprobación manual de conectividad de cada lista.
 
 ## Límites importantes
@@ -18,9 +18,9 @@ Plugin de entretenimiento para Zuper TV/Kino. Prioriza películas y series; tamb
 - La clasificación depende de los nombres, grupos y extensiones que entregue la fuente. Los enlaces .m3u8 no se consideran automáticamente películas: pueden ser HLS en vivo o VOD.
 - Para series se necesita que cada capítulo tenga un patrón de temporada/episodio reconocible. En esta primera versión no se infieren episodios a partir de estructuras propietarias.
 - La búsqueda consulta las listas configuradas en paralelo, con tiempos de espera breves para no bloquear Kino. Listas muy grandes o servidores lentos pueden no responder a tiempo.
-- La reproducción depende de que Kino soporte el formato, host, autenticación y códecs del enlace. No se eluden DRM, geobloqueos ni controles de acceso.
+- La reproducción depende de que Kino soporte el formato, host, autenticación y códecs del enlace. `fetchHosts: any` requiere Kino 0.9.55 o posterior y aprobación explícita. No se eluden DRM, geobloqueos ni controles de acceso.
 - Los resultados de la búsqueda VOD se limitan a los primeros 100 títulos.
-- Se requiere consentimiento de Kino para que el reproductor abra hosts de video externos (streamHosts: any).
+- Se requiere consentimiento de Kino para que el reproductor abra hosts de video externos (`streamHosts: any`) y para que el plugin consulte listas en servidores públicos (`fetchHosts: any`).
 
 ## Privacidad
 
