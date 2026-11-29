@@ -1,33 +1,27 @@
-# Arquitectura inicial
+# Arquitectura JLO MAX
 
-## Flujo de listas M3U
+## Fuentes
+La persona agrega hasta 20 fuentes M3U mediante un ajuste de tipo list. Cada consulta VOD descarga las fuentes configuradas con `kino.fetch`; no se guarda una copia remota permanente ni se envían URLs a terceros.
 
-1. La persona agrega una o más fuentes en el ajuste de tipo `list` de Kino.
-2. Cada fuente tiene nombre, URL M3U y EPG XMLTV opcional.
-3. La acción manual de comprobación hace una petición HEAD y recurre a GET si el servidor no implementa HEAD.
-4. `liveCategories()` entrega cada URL como una playlist M3U a Kino.
-5. Kino descarga, interpreta, agrupa por `group-title`, integra la EPG y reproduce las entradas.
-6. El parser propio de JLO MAX sirve para validación detallada, búsqueda y clasificación VOD en etapas posteriores.
+## Canales
+`liveCategories()` entrega cada lista al importador M3U nativo de Kino. Kino interpreta grupos, EPG y reproducción en vivo.
 
-## Decisiones
+## Películas y series
+`search(query)` descarga y analiza las listas, clasifica entradas VOD y devuelve ítems `movie` o `series`.
+`episodes(ref)` vuelve a consultar la fuente y agrupa los episodios por serie y temporada.
+`resolve(ref)` vuelve a consultar la lista y devuelve la URL HTTPS original al reproductor. No descarga ni retransmite el contenido.
 
-- Se usa el mecanismo nativo `channels` de Kino, apiVersion 3.
-- El manifiesto usa apiVersion 6 para ajustes de tipo `list`, `status` y `action`.
-- Una sola preferencia de tipo `list` permite registrar hasta 20 fuentes sin consumir un ajuste independiente por cada URL.
-- Las listas y guías se solicitan desde los servidores escritos por la persona.
-- `liveStreamHosts: "any"` permite al reproductor solicitar los hosts públicos de los canales contenidos en esas listas. Kino muestra consentimiento explícito para este permiso.
-- No se intenta validar cada segmento HLS desde el plugin; eso corresponde al reproductor. La comprobación manual mide la respuesta del servidor de la lista.
+### Clasificación
+- Serie: nombre con patrón SxxExxx, xxXxxx o "Temporada x Episodio y", o grupo claramente identificado como series.
+- Película: grupo de películas/cine o extensión de archivo de video común (mp4, mkv, avi, mov, m4v, webm) si el grupo no indica TV en vivo.
+- En vivo: categoría por defecto. Una extensión .m3u8 por sí sola no decide si es VOD o live.
 
-## Limitaciones conocidas
+## Limitaciones
+- No existe una estructura M3U universal para VOD. Los metadatos dependen del proveedor.
+- La primera versión no admite portales Xtream, APIs privadas ni listas propietarias no-M3U.
+- No infiere temporadas si los nombres no incluyen datos de episodio.
+- La búsqueda vuelve a descargar las listas; la caché persistente y la paginación se dejan para una versión posterior.
+- Kino puede no reproducir algunos enlaces aunque se detecten: el formato, autenticación, códecs, DRM y permisos de host condicionan la reproducción.
 
-- La acción de comprobación es manual y sus resultados aparecen en el mensaje de la acción; todavía no se guarda un historial por fuente.
-- La pestaña En vivo de Kino organiza las entradas por los grupos originales de M3U. El nombre personalizado de cada fuente se conserva en la configuración, pero Kino no ofrece un rótulo de fuente por playlist en el contrato básico.
-- La importación de archivos locales requiere una versión del host con la API de archivos (apiVersion 21); todavía no se declara como requisito para la primera versión.
-- Las listas M3U tradicionales suelen representar canales. Películas y series VOD requieren interpretación adicional de los metadatos y formatos que entregue cada proveedor.
-
-## Seguridad y privacidad
-
-- No guardar listas en GitHub ni imprimir URLs en logs.
-- No publicar fuentes privadas ni compartirlas automáticamente.
-- No sortear autenticación, DRM ni restricciones geográficas.
-- Un servidor accesible no implica que cada stream esté operativo ni que el uso del contenido esté autorizado.
+## Seguridad
+No se ejecutan directivas M3U como comandos. No se implementa bypass de DRM, login, geobloqueo o autenticación. No se registran URLs que puedan contener tokens.
