@@ -3,7 +3,7 @@
  */
 function parseAttributes(header) {
   const attributes = {};
-  const expression = /([\\w-]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s,]+))/g;
+  const expression = /([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/g;
   let match;
   while ((match = expression.exec(header)) !== null) {
     attributes[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4] ?? "";
@@ -14,7 +14,7 @@ function parseExtInf(line) {
   const comma = line.indexOf(",");
   const metadata = comma >= 0 ? line.slice(0, comma) : line;
   const displayName = comma >= 0 ? line.slice(comma + 1).trim() : "";
-  const durationMatch = metadata.match(/^#EXTINF:\\s*(-?\\d+(?:\\.\\d+)?)/i);
+  const durationMatch = metadata.match(/^#EXTINF:\s*(-?\d+(?:\.\d+)?)/i);
   const attributes = parseAttributes(metadata);
   return {
     duration: durationMatch ? Number(durationMatch[1]) : -1,
@@ -31,7 +31,7 @@ function parseExtInf(line) {
 }
 function parseM3U(input) {
   if (typeof input !== "string") throw new TypeError("El contenido M3U debe ser texto.");
-  const lines = input.replace(/^\\uFEFF/, "").split(/\\r?\\n/);
+  const lines = input.replace(/^\uFEFF/, "").split(/\r?\n/);
   const firstContentLine = lines.find(line => line.trim());
   if (!firstContentLine || !firstContentLine.trim().startsWith("#EXTM3U")) {
     throw new Error("La fuente no contiene una cabecera #EXTM3U válida.");
@@ -41,15 +41,11 @@ function parseM3U(input) {
   for (const originalLine of lines) {
     const line = originalLine.trim();
     if (!line) continue;
-    if (line.startsWith("#EXTINF:")) {
-      pending = parseExtInf(line);
-      continue;
-    }
+    if (line.startsWith("#EXTINF:")) { pending = parseExtInf(line); continue; }
     if (line.startsWith("#")) {
       if (pending && line.startsWith("#EXTGRP:")) pending.extGroup = line.slice(8).trim();
       else if (pending && line.startsWith("#EXTVLCOPT:")) pending.extVlcOptions = (pending.extVlcOptions || []).concat(line);
       else if (pending && line.startsWith("#KODIPROP:")) pending.kodiProperties = (pending.kodiProperties || []).concat(line);
-      // EXTHTTP y otras directivas se ignoran deliberadamente: no se ejecutan ni se reenvían.
       continue;
     }
     if (pending) {
