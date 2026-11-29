@@ -296,7 +296,7 @@ function xmlTag(block, tag) {
 }
 
 function xmlAttribute(tag, name) {
-  const match = tag.match(new RegExp("\\b" + name + '=["\\']([^"\\']*)["\\']', "i"));
+  const match = tag.match(new RegExp("\\b" + name + "=\"([^\"]*)\"", "i"));
   return match ? xmlText(match[1]) : "";
 }
 
