@@ -1,8 +1,8 @@
 {
   "id": "jlo-max",
   "name": "JLO MAX",
-  "version": "0.1.0",
-  "apiVersion": 3,
+  "version": "0.2.0",
+  "apiVersion": 6,
   "entry": "plugin.js",
   "description": "Organiza tus listas M3U/M3U8 y canales favoritos.",
   "author": "joselobocanegra86-maker",
@@ -20,35 +20,42 @@
   "color": "#269FE8",
   "settings": [
     {
-      "key": "lista1",
-      "label": "Lista M3U 1",
-      "type": "url",
-      "hint": "Pega la dirección HTTPS de tu primera lista"
+      "key": "sources",
+      "label": "Mis listas M3U",
+      "type": "list",
+      "max": 20,
+      "fields": [
+        {
+          "key": "name",
+          "label": "Nombre",
+          "type": "text",
+          "hint": "Ej. Mi TV latina",
+          "required": true
+        },
+        {
+          "key": "url",
+          "label": "URL M3U",
+          "type": "url",
+          "hint": "Pega el enlace de tu lista",
+          "required": true
+        },
+        {
+          "key": "epg",
+          "label": "EPG XMLTV",
+          "type": "url",
+          "hint": "Opcional"
+        }
+      ]
     },
     {
-      "key": "lista2",
-      "label": "Lista M3U 2",
-      "type": "url"
+      "key": "sourceStatus",
+      "label": "Estado de las fuentes",
+      "type": "status"
     },
     {
-      "key": "lista3",
-      "label": "Lista M3U 3",
-      "type": "url"
-    },
-    {
-      "key": "lista4",
-      "label": "Lista M3U 4",
-      "type": "url"
-    },
-    {
-      "key": "lista5",
-      "label": "Lista M3U 5",
-      "type": "url"
-    },
-    {
-      "key": "lista6",
-      "label": "Lista M3U 6",
-      "type": "url"
+      "key": "checkSources",
+      "label": "Comprobar mis listas",
+      "type": "action"
     }
   ]
 }
