@@ -203,10 +203,8 @@ export async function search(query) {
     }
   }
 
-  const preferred = request.type === "movie" || request.type === "series" ? request.type : "";
-  let results = Array.from(unique.values());
-  if (preferred) results = results.filter(item => item.kind === preferred);
-  return results.slice(0, 100);
+  // Kino documenta type como pista, no como filtro obligatorio.
+  return Array.from(unique.values()).slice(0, 100);
 }
 
 export async function episodes(ref) {
@@ -253,17 +251,33 @@ export async function resolve(ref) {
 
 export async function liveCategories() {
   return getSources().map(source => ({
-    playlist: {
-      url: source.url,
-      format: "m3u",
-      ...(source.epg ? { epg: { url: source.epg, format: "xmltv" } } : {}),
-      refreshHours: 12
-    }
+    id: "jlo-source-" + source.id,
+    title: source.name
   }));
 }
 
-export async function liveChannels() {
-  return { items: [] };
+export async function liveChannels({ categoryId, cursor }) {
+  const match = String(categoryId || "").match(/^jlo-source-(\\d+)$/);
+  if (!match) return { items: [] };
+  const sourceId = Number(match[1]);
+  const source = getSources().find(item => item.id === sourceId);
+  if (!source) return { items: [] };
+
+  const entries = await loadSource(source);
+  const channels = entries
+    .map((entry, index) => ({ entry, index, kind: classify(entry).kind }))
+    .filter(item => item.kind === "live");
+  const offset = Math.max(0, Number.parseInt(cursor || "0", 10) || 0);
+  const page = channels.slice(offset, offset + 500);
+  return {
+    items: page.map(({ entry, index }) => ({
+      id: "jlochannel-" + sourceId + "-" + index,
+      title: entry.name || entry.tvgName || "Canal sin nombre",
+      ref: "jlo-live:" + sourceId + ":" + index,
+      ...(safeImage(entry.logo) ? { logo: safeImage(entry.logo) } : {})
+    })),
+    ...(offset + page.length < channels.length ? { next: String(offset + page.length) } : {})
+  };
 }
 
 export async function settingsStatus() {
@@ -282,20 +296,18 @@ export async function action(key) {
 
   const results = await Promise.all(sources.map(async source => {
     try {
-      let response = await kino.fetch(source.url, { method: "HEAD", timeoutMs: 2500 });
-      // Algunos proveedores rechazan HEAD aunque sí permitan descargar la lista.
-      if (!response.ok && [400, 403, 405, 501].includes(response.status)) {
-        response = await kino.fetch(source.url, { method: "GET", timeoutMs: 2500 });
-      }
-      return source.name + (response.ok
-        ? ": en línea (HTTP " + response.status + ")"
-        : ": HTTP " + response.status);
+      const response = await kino.fetch(source.url, { method: "GET", timeoutMs: 10000 });
+      if (!response.ok) return source.name + ": HTTP " + response.status;
+      const entries = parseList(response.text());
+      const live = entries.filter(entry => classify(entry).kind === "live").length;
+      const vod = entries.length - live;
+      return source.name + ": lista válida, " + entries.length + " entradas (" + live + " canales, " + vod + " VOD), HTTP " + response.status;
     } catch (error) {
       const code = error && error.code || "network";
       return source.name + (code === "timeout"
         ? ": tiempo agotado"
         : code === "host_not_allowed"
-          ? ": host no autorizado"
+          ? ": host no autorizado (requiere permiso de conexión)"
           : ": servidor inaccesible");
     }
   }));
