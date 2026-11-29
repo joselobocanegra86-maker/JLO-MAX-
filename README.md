@@ -28,8 +28,18 @@ Plugin de entretenimiento para Zuper TV/Kino. Prioriza películas y series; tamb
 - No se escriben URLs, tokens ni credenciales en logs.
 - No se alojan ni redistribuyen las listas.
 
+## Pruebas y validación
+
+Este proyecto no depende de GitHub Actions. El workflow automatizado fue retirado para evitar consumir minutos.
+
+Las pruebas del parser/catalogo están en `test/parser.test.js` y se ejecutan con Node.js 18 o superior mediante:
+
+```bash
+npm test
+```
+
+La validación del contrato y la prueba de funciones del SDK oficial de Kino quedan como pasos manuales/locales. No se declara validación aprobada ni reproducción confirmada hasta ejecutar esas pruebas.
+
 ## Instalación de prueba
 
 Kino necesita poder descargar el manifiesto y el archivo de entrada; el repositorio debe ser público para instalarlo directamente. Repositorio: `joselobocanegra86-maker/JLO-MAX-`.
-
-La validación automatizada con el SDK oficial de Kino está configurada en GitHub Actions, pero sus ejecuciones recientes terminaron antes de iniciar los pasos. Aún falta una ejecución verde y pruebas reales en Zuper TV.
