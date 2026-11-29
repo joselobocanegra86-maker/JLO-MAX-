@@ -104,7 +104,7 @@ function titleKey(value) {
 }
 
 async function loadSource(source) {
-  const response = await kino.fetch(source.url, { method: "GET", timeoutMs: 3000 });
+  const response = await kino.fetch(source.url, { method: "GET", timeoutMs: 10000 });
   if (!response.ok) throw new Error("HTTP " + response.status);
   return parseList(response.text());
 }
@@ -142,7 +142,7 @@ function safeImage(value) {
 }
 
 function parseRef(ref) {
-  const match = String(ref || "").match(/^jlo-vod:(\d+):(\d+)$/);
+  const match = String(ref || "").match(/^jlo-(?:vod|live):(\d+):(\d+)$/);
   return match ? { sourceId: Number(match[1]), entryIndex: Number(match[2]) } : null;
 }
 
