@@ -1,0 +1,7 @@
+name = "jlo-max-stremio"
+main = "worker.js"
+compatibility_date = "2026-11-29"
+
+[[kv_namespaces]]
+binding = "JLO_CONFIGS"
+id = "REEMPLAZAR_CON_ID_DEL_NAMESPACE"
