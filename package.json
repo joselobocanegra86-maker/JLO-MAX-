@@ -1,0 +1,12 @@
+{
+  "name": "jlo-max",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JLO MAX — M3U playlist organizer and Kino/Zuper TV plugin",
+  "scripts": {
+    "test": "node test/parser.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
