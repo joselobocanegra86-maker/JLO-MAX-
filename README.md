@@ -2,7 +2,7 @@
 
 Plugin experimental de entretenimiento para Zuper TV/Kino. Prioriza películas y series en español latino y permite consultar canales desde las listas M3U que agrega la persona.
 
-## Versión 0.3.6
+## Versión 0.3.7
 
 - Hasta 20 listas M3U configurables por URL HTTPS.
 - Consulta de servidores públicos mediante `fetchHosts: "any"`, con aprobación explícita de Kino.
@@ -19,7 +19,7 @@ Plugin experimental de entretenimiento para Zuper TV/Kino. Prioriza películas y
 - La clasificación depende de nombres, grupos y extensiones de cada lista. Un enlace .m3u8 puede ser un canal HLS o un VOD; no se considera película automáticamente.
 - Para agrupar series, los nombres de los episodios deben incluir un patrón de temporada y episodio reconocible.
 - Cada fuente tiene un tiempo de espera de 10 segundos. Las listas muy grandes o lentas pueden no responder a tiempo.
-- La guía XMLTV todavía no está conectada a la vista de canales; el campo EPG se conserva en los ajustes para la siguiente iteración.
+- La guía XMLTV ya se consulta por `tvg-id` y entrega título, descripción y horarios a Kino. La cobertura depende de que la lista tenga `tvg-id` coincidente con el atributo `channel` del XMLTV.
 - La reproducción depende de los formatos, códecs, autenticación y permisos admitidos por Kino. No se eluden DRM, geobloqueos ni controles de acceso.
 - Las suscripciones Prime Video, Disney+, HBO Max, ViX y Apple TV+ todavía no tienen integración directa en este plugin.
 
@@ -33,7 +33,7 @@ Plugin experimental de entretenimiento para Zuper TV/Kino. Prioriza películas y
 
 Este proyecto no depende de GitHub Actions. El workflow automatizado fue retirado para evitar consumir minutos.
 
-Las pruebas del parser y del plugin están en `test/parser.test.js` y `test/plugin.test.js`. Se ejecutan localmente con Node.js 18 o superior:
+Las pruebas del parser, el plugin y el enlace XMLTV están en `test/parser.test.js` y `test/plugin.test.js`. Se ejecutan localmente con Node.js 18 o superior:
 
 ```bash
 npm test
