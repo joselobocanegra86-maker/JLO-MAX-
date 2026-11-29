@@ -5,7 +5,7 @@ const path = require("node:path");
 (async () => {
   const m3u = [
     "#EXTM3U",
-    '#EXTINF:-1 group-title="Noticias" tvg-logo="https://img.example/news.png",Canal Noticias',
+    '#EXTINF:-1 group-title="Noticias" tvg-id="news.mx" tvg-logo="https://img.example/news.png",Canal Noticias',
     "https://cdn.example/live/news.m3u8",
     '#EXTINF:-1 group-title="Peliculas",Dune 2021',
     "https://cdn.example/vod/dune.mp4",
@@ -14,8 +14,9 @@ const path = require("node:path");
   ].join("\n");
 
   const settings = {
-    sources: [{ name: "Lista de prueba", url: "https://lists.example/test.m3u", epg: "" }]
+    sources: [{ name: "Lista de prueba", url: "https://lists.example/test.m3u", epg: "https://lists.example/guide.xml" }]
   };
+  const epg = '<tv><programme channel="news.mx" start="20250101010000 +0000" stop="20250101020000 +0000"><title>Noticias de la mañana</title><desc>Resumen informativo</desc></programme></tv>';
   globalThis.kino = {
     config: { get: key => settings[key] },
     error: (code, message) => Object.assign(new Error(message || code), { code }),
@@ -23,7 +24,7 @@ const path = require("node:path");
       ok: true,
       status: 200,
       url,
-      text: () => m3u
+      text: () => url.endsWith(".xml") ? epg : m3u
     })
   };
 
@@ -58,10 +59,21 @@ const path = require("node:path");
   const live = await plugin.resolve("jlo-live:0:0");
   assert.equal(live.url, "https://cdn.example/live/news.m3u8");
 
+  const guide = await plugin.guide({
+    channelIds: ["jlochannel-0-0"],
+    from: Date.UTC(2025, 0, 1, 0, 0),
+    to: Date.UTC(2025, 0, 1, 3, 0)
+  });
+  assert.equal(guide.length, 1);
+  assert.equal(guide[0].channelId, "jlochannel-0-0");
+  assert.equal(guide[0].title, "Noticias de la mañana");
+  assert.equal(guide[0].description, "Resumen informativo");
+  assert.equal(guide[0].start, Date.UTC(2025, 0, 1, 1, 0));
+
   const check = await plugin.action("checkSources");
   assert.match(check.message, /3 entradas \(1 canales, 2 VOD\)/);
 
-  process.stdout.write("plugin.test.js: OK — canales, búsqueda VOD, episodios, resolve y comprobación M3U\n");
+  process.stdout.write("plugin.test.js: OK — canales, EPG XMLTV, búsqueda VOD, episodios, resolve y comprobación M3U\n");
 })().catch(error => {
   process.stderr.write((error.stack || String(error)) + "\n");
   process.exitCode = 1;
