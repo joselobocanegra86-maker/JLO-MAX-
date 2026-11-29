@@ -6,12 +6,12 @@
  */
 
 const SOURCES = [
-  { key: "lista1", id: "jlo-lista-1", title: "Mis canales · Lista 1" },
-  { key: "lista2", id: "jlo-lista-2", title: "Mis canales · Lista 2" },
-  { key: "lista3", id: "jlo-lista-3", title: "Mis canales · Lista 3" },
-  { key: "lista4", id: "jlo-lista-4", title: "Mis canales · Lista 4" },
-  { key: "lista5", id: "jlo-lista-5", title: "Mis canales · Lista 5" },
-  { key: "lista6", id: "jlo-lista-6", title: "Mis canales · Lista 6" }
+  { key: "lista1" },
+  { key: "lista2" },
+  { key: "lista3" },
+  { key: "lista4" },
+  { key: "lista5" },
+  { key: "lista6" }
 ];
 
 export async function home() {
@@ -31,8 +31,6 @@ export async function liveCategories() {
     if (!url) continue;
 
     categories.push({
-      id: source.id,
-      title: source.title,
       playlist: {
         url,
         format: "m3u",
