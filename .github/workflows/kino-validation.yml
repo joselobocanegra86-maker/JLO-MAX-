@@ -12,11 +12,8 @@ jobs:
     steps:
       - name: Checkout JLO MAX
         uses: actions/checkout@v4
-      - name: Checkout official Kino SDK
-        uses: actions/checkout@v4
-        with:
-          repository: kinotvapp/kino-plugin-sdk
-          path: .kino-sdk
+      - name: Download official Kino SDK
+        run: git clone --depth 1 https://github.com/kinotvapp/kino-plugin-sdk.git .kino-sdk
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
