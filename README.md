@@ -2,7 +2,7 @@
 
 Plugin de entretenimiento para Zuper TV/Kino. Prioriza películas y series; también entrega canales en vivo mediante el soporte M3U nativo de Kino.
 
-## Versión 0.3.3 — catálogo VOD experimental
+## Versión 0.3.4 — catálogo VOD experimental
 
 - Agrega hasta 20 listas M3U por URL HTTPS.
 - La búsqueda consulta las listas configuradas y separa películas, series y canales.
