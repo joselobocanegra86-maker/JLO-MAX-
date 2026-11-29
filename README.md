@@ -2,7 +2,7 @@
 
 Plugin de entretenimiento para Zuper TV/Kino. Prioriza películas y series; también entrega canales en vivo mediante el soporte M3U nativo de Kino.
 
-## Versión 0.3.0 — catálogo VOD experimental
+## Versión 0.3.3 — catálogo VOD experimental
 
 - Agrega hasta 20 listas M3U por URL HTTPS.
 - La búsqueda consulta las listas configuradas y separa películas, series y canales.
@@ -17,7 +17,7 @@ Plugin de entretenimiento para Zuper TV/Kino. Prioriza películas y series; tamb
 - No todas las listas M3U incluyen VOD. Si una lista solo contiene canales, la búsqueda de películas/series no encontrará títulos.
 - La clasificación depende de los nombres, grupos y extensiones que entregue la fuente. Los enlaces .m3u8 no se consideran automáticamente películas: pueden ser HLS en vivo o VOD.
 - Para series se necesita que cada capítulo tenga un patrón de temporada/episodio reconocible. En esta primera versión no se infieren episodios a partir de estructuras propietarias.
-- La búsqueda descarga y analiza la lista en cada consulta; listas muy grandes o servidores lentos pueden tardar o fallar.
+- La búsqueda consulta las listas configuradas en paralelo, con tiempos de espera breves para no bloquear Kino. Listas muy grandes o servidores lentos pueden no responder a tiempo.
 - La reproducción depende de que Kino soporte el formato, host, autenticación y códecs del enlace. No se eluden DRM, geobloqueos ni controles de acceso.
 - Los resultados de la búsqueda VOD se limitan a los primeros 100 títulos.
 - Se requiere consentimiento de Kino para que el reproductor abra hosts de video externos (streamHosts: any).
@@ -32,4 +32,4 @@ Plugin de entretenimiento para Zuper TV/Kino. Prioriza películas y series; tamb
 
 Kino necesita poder descargar el manifiesto y el archivo de entrada; el repositorio debe ser público para instalarlo directamente. Repositorio: `joselobocanegra86-maker/JLO-MAX-`.
 
-Esta versión es experimental y todavía requiere validación con el SDK de Kino y pruebas reales en Zuper TV.
+La validación automatizada con el SDK oficial de Kino ya está configurada en GitHub Actions. Aún falta comprobar el resultado de esa ejecución y hacer pruebas reales en Zuper TV.
