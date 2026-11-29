@@ -93,7 +93,7 @@ function titleKey(value) {
 }
 
 async function loadSource(source) {
-  const response = await kino.fetch(source.url, { method: "GET", timeoutMs: 9000 });
+  const response = await kino.fetch(source.url, { method: "GET", timeoutMs: 3000 });
   if (!response.ok) throw new Error("HTTP " + response.status);
   return parseList(response.text());
 }
@@ -271,7 +271,7 @@ export async function action(key) {
 
   const results = await Promise.all(sources.map(async source => {
     try {
-      let response = await kino.fetch(source.url, { method: "HEAD", timeoutMs: 7000 });
+      let response = await kino.fetch(source.url, { method: "HEAD", timeoutMs: 2500 });
       // Algunos proveedores rechazan HEAD aunque sí permitan descargar la lista.
       if (!response.ok && [400, 403, 405, 501].includes(response.status)) {
         response = await kino.fetch(source.url, { method: "GET", timeoutMs: 7000 });
