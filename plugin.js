@@ -274,7 +274,7 @@ export async function action(key) {
       let response = await kino.fetch(source.url, { method: "HEAD", timeoutMs: 2500 });
       // Algunos proveedores rechazan HEAD aunque sí permitan descargar la lista.
       if (!response.ok && [400, 403, 405, 501].includes(response.status)) {
-        response = await kino.fetch(source.url, { method: "GET", timeoutMs: 7000 });
+        response = await kino.fetch(source.url, { method: "GET", timeoutMs: 2500 });
       }
       return source.name + (response.ok
         ? ": en línea (HTTP " + response.status + ")"
