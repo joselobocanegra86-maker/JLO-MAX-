@@ -1,25 +1,34 @@
 # JLO MAX
 
-Plugin experimental de entretenimiento para Zuper TV/Kino. Prioriza películas y series en español latino y permite consultar canales desde las listas M3U que agrega la persona.
+Plugin de entretenimiento para Kino y aplicaciones compatibles con su protocolo. La experiencia principal prioriza películas y series en español latino; canales en vivo y deportes son secciones complementarias. Las fuentes son listas que agrega la propia persona.
 
-## Versión 0.3.7
+## Versión 0.4.0
 
-- Hasta 20 listas M3U configurables por URL HTTPS.
-- Consulta de servidores públicos mediante `fetchHosts: "any"`, con aprobación explícita de Kino.
+### Experiencia JLO MAX
+- Pantalla propia de catálogo con navegación para Inicio, Películas, Series, En vivo y Ajustes.
+- Diseño oscuro con acento azul, tarjetas, carruseles de títulos y cuadrículas de catálogo.
+- Búsqueda unificada sobre el contenido detectado en las listas configuradas.
+- La pantalla personalizada se ofrece mediante `enhancements["14"]`, sin elevar el `apiVersion` base. Kino 0.9.74 o posterior muestra la pantalla; versiones anteriores ignoran esa mejora y conservan las funciones compatibles del plugin.
+- La pantalla reutiliza los mismos datos y funciones de reproducción del catálogo Kino.
+
+### Fuentes y catálogo
+- Hasta 20 listas M3U configurables por URL.
 - Búsqueda VOD de películas y series desde las listas configuradas.
 - Detección de episodios con patrones S01E02, 1x02 y "Temporada 1 Episodio 2".
 - Agrupación de episodios por serie y temporada.
 - Canales en vivo procesados por el plugin y entregados a Kino por categorías, con páginas de hasta 500 canales.
-- Comprobación manual que descarga y valida cada lista, e informa cuántas entradas se detectaron.
+- Guía XMLTV por `tvg-id`, con título, descripción y horarios.
+- Comprobación manual que descarga y valida cada lista e informa cuántas entradas se detectaron.
 
 ## Requisitos y límites
 
-- `fetchHosts: "any"` requiere apiVersion 9, Kino 0.9.55 o posterior y consentimiento de la persona.
+- La pantalla personalizada requiere Kino 0.9.74 o posterior. El plugin mantiene `apiVersion: 9` para conservar compatibilidad básica con versiones anteriores.
+- `fetchHosts: "any"` requiere Kino 0.9.55 o posterior y consentimiento explícito.
 - `streamHosts: "any"` y `liveStreamHosts: "any"` requieren el consentimiento correspondiente para reproducir enlaces externos.
 - La clasificación depende de nombres, grupos y extensiones de cada lista. Un enlace .m3u8 puede ser un canal HLS o un VOD; no se considera película automáticamente.
-- Para agrupar series, los nombres de los episodios deben incluir un patrón de temporada y episodio reconocible.
+- Para agrupar series, los nombres de episodios deben incluir un patrón de temporada y episodio reconocible.
 - Cada fuente tiene un tiempo de espera de 10 segundos. Las listas muy grandes o lentas pueden no responder a tiempo.
-- La guía XMLTV ya se consulta por `tvg-id` y entrega título, descripción y horarios a Kino. La cobertura depende de que la lista tenga `tvg-id` coincidente con el atributo `channel` del XMLTV.
+- La guía depende de que el `tvg-id` de la lista coincida con el atributo `channel` del XMLTV.
 - La reproducción depende de los formatos, códecs, autenticación y permisos admitidos por Kino. No se eluden DRM, geobloqueos ni controles de acceso.
 - Las suscripciones Prime Video, Disney+, HBO Max, ViX y Apple TV+ todavía no tienen integración directa en este plugin.
 
@@ -33,14 +42,24 @@ Plugin experimental de entretenimiento para Zuper TV/Kino. Prioriza películas y
 
 Este proyecto no depende de GitHub Actions. El workflow automatizado fue retirado para evitar consumir minutos.
 
-Las pruebas del parser, el plugin y el enlace XMLTV están en `test/parser.test.js` y `test/plugin.test.js`. Se ejecutan localmente con Node.js 18 o superior:
+Las pruebas del parser, catálogo, pantalla, navegación, EPG XMLTV y reproducción por referencia están en `test/parser.test.js` y `test/plugin.test.js`. Se ejecutan localmente con Node.js 18 o superior:
 
 ```bash
 npm test
 ```
 
-La validación del contrato y las pruebas de ejecución con el SDK oficial de Kino siguen pendientes de ejecutarse localmente. No se declara validación aprobada ni reproducción confirmada hasta completar esas pruebas.
+Las pruebas se han ampliado en el repositorio, pero todavía no se han ejecutado en esta sesión. La validación completa del contrato y el render de la pantalla con el SDK oficial de Kino también están pendientes; no se declara validación aprobada ni reproducción confirmada hasta completar esas pruebas.
 
 ## Instalación
 
-Kino necesita poder descargar el manifiesto y el archivo de entrada; el repositorio debe ser público para instalarlo directamente. El repositorio permanece privado por ahora: `joselobocanegra86-maker/JLO-MAX-`.
+El repositorio es público y puede instalarse desde Kino mediante el identificador:
+
+```
+joselobocanegra86-maker/JLO-MAX-
+```
+
+Manifiesto directo:
+
+https://raw.githubusercontent.com/joselobocanegra86-maker/JLO-MAX-/main/kino-plugin.json
+
+Para ver la nueva pantalla, la versión de Kino incluida en la aplicación anfitriona debe ser 0.9.74 o posterior. Si la app no muestra la entrada de pantalla después de actualizar el plugin, revisa su versión de Kino; la mejora opcional no eleva el requisito base del plugin.
