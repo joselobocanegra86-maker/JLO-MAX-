@@ -33,7 +33,7 @@ Plugin experimental de entretenimiento para Zuper TV/Kino. Prioriza películas y
 
 Este proyecto no depende de GitHub Actions. El workflow automatizado fue retirado para evitar consumir minutos.
 
-Las pruebas auxiliares del parser/catalogo están en `test/parser.test.js` y se ejecutan localmente con Node.js 18 o superior:
+Las pruebas del parser y del plugin están en `test/parser.test.js` y `test/plugin.test.js`. Se ejecutan localmente con Node.js 18 o superior:
 
 ```bash
 npm test
