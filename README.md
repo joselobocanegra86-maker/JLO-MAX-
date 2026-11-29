@@ -1,45 +1,46 @@
 # JLO MAX
 
-Plugin de entretenimiento para Zuper TV/Kino. Prioriza películas y series; también entrega canales en vivo mediante el soporte M3U nativo de Kino.
+Plugin experimental de entretenimiento para Zuper TV/Kino. Prioriza películas y series en español latino y permite consultar canales desde las listas M3U que agrega la persona.
 
-## Versión 0.3.6 — catálogo VOD experimental
+## Versión 0.3.6
 
-- Agrega hasta 20 listas M3U por URL HTTPS.\n- Consulta las listas mediante `fetchHosts: any`, sujeto a aprobación de Kino.\n- Usa `fetchHosts: any` (apiVersion 9) para consultar las URLs públicas que la persona configure, sujeto al consentimiento de Kino.
-- La búsqueda consulta las listas configuradas y separa películas, series y canales.
-- Reconoce series con nombres S01E02, 1x02 y "Temporada 1 Episodio 2".
-- Agrupa episodios por serie y temporada para la vista de Kino.
-- Resuelve el enlace original de cada película/episodio para que Kino intente reproducirlo.
-- Los canales se leen y paginan desde el plugin (hasta 500 por página), y se entregan a Kino como canales individuales.
-- Comprobación manual de conectividad de cada lista.
+- Hasta 20 listas M3U configurables por URL HTTPS.
+- Consulta de servidores públicos mediante `fetchHosts: "any"`, con aprobación explícita de Kino.
+- Búsqueda VOD de películas y series desde las listas configuradas.
+- Detección de episodios con patrones S01E02, 1x02 y "Temporada 1 Episodio 2".
+- Agrupación de episodios por serie y temporada.
+- Canales en vivo procesados por el plugin y entregados a Kino por categorías, con páginas de hasta 500 canales.
+- Comprobación manual que descarga y valida cada lista, e informa cuántas entradas se detectaron.
 
-## Límites importantes
+## Requisitos y límites
 
-- No todas las listas M3U incluyen VOD. Si una lista solo contiene canales, la búsqueda de películas/series no encontrará títulos.
-- La clasificación depende de los nombres, grupos y extensiones que entregue la fuente. Los enlaces .m3u8 no se consideran automáticamente películas: pueden ser HLS en vivo o VOD.
-- Para series se necesita que cada capítulo tenga un patrón de temporada/episodio reconocible. En esta primera versión no se infieren episodios a partir de estructuras propietarias.
-- La búsqueda consulta las listas configuradas en paralelo, con un tiempo máximo de 10 segundos por fuente. Listas muy grandes o servidores lentos pueden no responder a tiempo.
-- La reproducción depende de que Kino soporte el formato, host, autenticación y códecs del enlace. `fetchHosts: any` requiere Kino 0.9.55 o posterior y aprobación explícita. No se eluden DRM, geobloqueos ni controles de acceso.
-- Los resultados de la búsqueda VOD se limitan a los primeros 100 títulos.
-- Se requiere consentimiento de Kino para que el reproductor abra hosts de video externos (`streamHosts: any`) y para que el plugin consulte listas en servidores públicos (`fetchHosts: any`).
+- `fetchHosts: "any"` requiere apiVersion 9, Kino 0.9.55 o posterior y consentimiento de la persona.
+- `streamHosts: "any"` y `liveStreamHosts: "any"` requieren el consentimiento correspondiente para reproducir enlaces externos.
+- La clasificación depende de nombres, grupos y extensiones de cada lista. Un enlace .m3u8 puede ser un canal HLS o un VOD; no se considera película automáticamente.
+- Para agrupar series, los nombres de los episodios deben incluir un patrón de temporada y episodio reconocible.
+- Cada fuente tiene un tiempo de espera de 10 segundos. Las listas muy grandes o lentas pueden no responder a tiempo.
+- La guía XMLTV todavía no está conectada a la vista de canales; el campo EPG se conserva en los ajustes para la siguiente iteración.
+- La reproducción depende de los formatos, códecs, autenticación y permisos admitidos por Kino. No se eluden DRM, geobloqueos ni controles de acceso.
+- Las suscripciones Prime Video, Disney+, HBO Max, ViX y Apple TV+ todavía no tienen integración directa en este plugin.
 
 ## Privacidad
 
-- Las URL de listas se guardan solo en los ajustes de la app; no se suben a este repositorio.
+- Las URLs de listas se guardan en los ajustes de Kino; no se suben a este repositorio.
 - No se escriben URLs, tokens ni credenciales en logs.
-- No se alojan ni redistribuyen las listas.
+- JLO MAX no aloja ni redistribuye las listas.
 
 ## Pruebas y validación
 
 Este proyecto no depende de GitHub Actions. El workflow automatizado fue retirado para evitar consumir minutos.
 
-Las pruebas del parser/catalogo están en `test/parser.test.js` y se ejecutan con Node.js 18 o superior mediante:
+Las pruebas auxiliares del parser/catalogo están en `test/parser.test.js` y se ejecutan localmente con Node.js 18 o superior:
 
 ```bash
 npm test
 ```
 
-La validación del contrato y la prueba de funciones del SDK oficial de Kino quedan como pasos manuales/locales. No se declara validación aprobada ni reproducción confirmada hasta ejecutar esas pruebas.
+La validación del contrato y las pruebas de ejecución con el SDK oficial de Kino siguen pendientes de ejecutarse localmente. No se declara validación aprobada ni reproducción confirmada hasta completar esas pruebas.
 
-## Instalación de prueba
+## Instalación
 
-Kino necesita poder descargar el manifiesto y el archivo de entrada; el repositorio debe ser público para instalarlo directamente. Repositorio: `joselobocanegra86-maker/JLO-MAX-`.
+Kino necesita poder descargar el manifiesto y el archivo de entrada; el repositorio debe ser público para instalarlo directamente. El repositorio permanece privado por ahora: `joselobocanegra86-maker/JLO-MAX-`.
