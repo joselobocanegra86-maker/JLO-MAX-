@@ -10,7 +10,7 @@ function getSources() {
 }
 function parseAttributes(header) {
   const out = {};
-  const re = /([\\w-]+)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s,]+))/g;
+  const re = /([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/g;
   let m;
   while ((m = re.exec(header)) !== null) out[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? "";
   return out;
@@ -19,7 +19,7 @@ function parseList(text) {
   if (typeof text !== "string" || !text.trim().startsWith("#EXTM3U")) throw new Error("La respuesta no parece una lista M3U.");
   const entries = [];
   let pending = null;
-  for (const raw of text.replace(/^\\uFEFF/, "").split(/\\r?\\n/)) {
+  for (const raw of text.replace(/^\uFEFF/, "").split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
     if (line.startsWith("#EXTINF:")) {
@@ -28,15 +28,14 @@ function parseList(text) {
       const attrs = parseAttributes(head);
       pending = { name: comma < 0 ? (attrs["tvg-name"] || "") : line.slice(comma + 1).trim(), tvgName: attrs["tvg-name"] || "", tvgId: attrs["tvg-id"] || "", logo: attrs["tvg-logo"] || "", group: attrs["group-title"] || "", language: attrs["tvg-language"] || "", country: attrs["tvg-country"] || "" };
     } else if (!line.startsWith("#") && pending) {
-      entries.push({ ...pending, url: line });
-      pending = null;
+      entries.push({ ...pending, url: line }); pending = null;
     }
   }
   return entries;
 }
 function episodeInfo(name) {
-  const value = String(name || "").replace(/\\.[a-z0-9]{2,5}$/i, "").trim();
-  const patterns = [/^(.*?)\\s*[. _-]*S(\\d{1,2})[ ._-]*E(\\d{1,3})\\b/i, /^(.*?)\\s*[. _-]*(\\d{1,2})x(\\d{1,3})\\b/i, /^(.*?)\\s*[Tt]emporada\\s*(\\d{1,2}).*?[Ee]pisodio\\s*(\\d{1,3})/i];
+  const value = String(name || "").replace(/\.[a-z0-9]{2,5}$/i, "").trim();
+  const patterns = [/^(.*?)\s*[. _-]*S(\d{1,2})[ ._-]*E(\d{1,3})\b/i, /^(.*?)\s*[. _-]*(\d{1,2})x(\d{1,3})\b/i, /^(.*?)\s*[Tt]emporada\s*(\d{1,2}).*?[Ee]pisodio\s*(\d{1,3})/i];
   for (const re of patterns) { const m = value.match(re); if (m) return { title: m[1].replace(/[._-]+/g, " ").trim(), season: Number(m[2]), episode: Number(m[3]) }; }
   return null;
 }
@@ -53,7 +52,7 @@ function classify(entry) {
   return { kind: ep || seriesGroup ? "series" : movieGroup || (file && !liveGroup) ? "movie" : "live", episode: ep };
 }
 function titleKey(value) {
-  return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 async function loadSource(source) {
   const response = await kino.fetch(source.url, { method: "GET", timeoutMs: 20000 });
@@ -61,13 +60,13 @@ async function loadSource(source) {
   return parseList(response.text());
 }
 async function loadAll() {
-  const sources = getSources();
   const all = [];
-  for (const source of sources) {
+  for (const source of getSources()) {
     try {
       const entries = await loadSource(source);
       entries.forEach((entry, index) => {
         const info = classify(entry);
+        if (info.kind === "series" && !info.episode) return;
         const parsedTitle = info.episode ? info.episode.title : (entry.name || entry.tvgName || "Sin título");
         all.push({ ...entry, sourceId: source.id, sourceName: source.name, entryIndex: index, kind: info.kind, episode: info.episode, title: parsedTitle, ref: "jlo-vod:" + source.id + ":" + index });
       });
@@ -77,14 +76,11 @@ async function loadAll() {
   }
   return all;
 }
-function makeMovie(item) {
-  return { id: item.ref, ref: item.ref, title: item.title, kind: "movie", poster: safeImage(item.logo), lang: item.language || "es", badges: [item.sourceName || "Lista personal"] };
-}
 function safeImage(value) {
-  return typeof value === "string" && /^https:\\/\\//i.test(value) ? value : undefined;
+  return typeof value === "string" && /^https:\/\//i.test(value) ? value : undefined;
 }
 function parseRef(ref) {
-  const match = String(ref || "").match(/^jlo-vod:(\\d+):(\\d+)$/);
+  const match = String(ref || "").match(/^jlo-vod:(\d+):(\d+)$/);
   return match ? { sourceId: Number(match[1]), entryIndex: Number(match[2]) } : null;
 }
 async function getEntry(ref) {
@@ -110,12 +106,14 @@ export async function search(query) {
     if (item.kind === "series") {
       const key = item.sourceId + ":" + titleKey(item.title);
       if (!unique.has(key)) unique.set(key, { id: "jlo-series:" + item.sourceId + ":" + encodeURIComponent(titleKey(item.title)), ref: "jlo-series:" + item.sourceId + ":" + encodeURIComponent(titleKey(item.title)), title: item.title, kind: "series", poster: safeImage(item.logo), lang: item.language || "es", badges: [item.sourceName || "Lista personal"] });
-    } else if (type === "any" || type === "movie") unique.set(item.ref, makeMovie(item));
+    } else if (type === "any" || type === "movie") {
+      unique.set(item.ref, { id: item.ref, ref: item.ref, title: item.title, kind: "movie", poster: safeImage(item.logo), lang: item.language || "es", badges: [item.sourceName || "Lista personal"] });
+    }
   }
   return Array.from(unique.values()).filter(item => type === "any" || item.kind === type).slice(0, 100);
 }
 export async function episodes(ref) {
-  const match = String(ref || "").match(/^jlo-series:(\\d+):(.+)$/);
+  const match = String(ref || "").match(/^jlo-series:(\d+):(.+)$/);
   if (!match) throw kino.error("not_found");
   const sourceId = Number(match[1]);
   const key = decodeURIComponent(match[2]);
@@ -125,16 +123,16 @@ export async function episodes(ref) {
   const found = [];
   entries.forEach((entry, index) => {
     const info = classify(entry);
-    if (info.kind !== "series" || !info.episode || titleKey(info.episode.title) !== key) return;
+    if (!info.episode || titleKey(info.episode.title) !== key) return;
     found.push({ season: info.episode.season, number: info.episode.episode, ref: "jlo-vod:" + sourceId + ":" + index, title: entry.name || ("Episodio " + info.episode.episode) });
   });
   if (!found.length) throw kino.error("not_found");
-  return { series: { title: found[0].title.split(/[ ._-]+S\\d{1,2}[ ._-]*E\\d{1,3}/i)[0].trim() }, episodes: found.sort((a,b) => a.season - b.season || a.number - b.number) };
+  return { series: { title: episodeInfo(found[0].title)?.title || found[0].title }, episodes: found.sort((a,b) => a.season - b.season || a.number - b.number) };
 }
 export async function resolve(ref) {
   const entry = await getEntry(ref);
   const url = entry.url;
-  if (!/^https:\\/\\//i.test(url)) throw kino.error("not_found", "Solo se admiten enlaces HTTPS en esta versión.");
+  if (!/^https:\/\//i.test(url)) throw kino.error("not_found", "Solo se admiten enlaces HTTPS en esta versión.");
   const ext = url.split(/[?#]/)[0].split(".").pop().toLowerCase();
   const mime = ext === "m3u8" ? "application/x-mpegURL" : ext === "mpd" ? "application/dash+xml" : undefined;
   return { url, mime, label: entry.name || "Fuente de tu lista" };
