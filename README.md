@@ -1,55 +1,35 @@
 # JLO MAX
 
-Plugin de entretenimiento para Zuper TV, construido sobre el ecosistema compatible con Kino.
+Plugin de entretenimiento para Zuper TV/Kino. Prioriza películas y series; también entrega canales en vivo mediante el soporte M3U nativo de Kino.
 
-## Objetivo
+## Versión 0.3.0 — catálogo VOD experimental
 
-Permitir que cada usuario agregue sus propias listas M3U/M3U8 por URL, las revise y las organice en la pestaña En vivo de Kino. El usuario conserva el control de sus fuentes.
+- Agrega hasta 20 listas M3U por URL HTTPS.
+- La búsqueda consulta las listas configuradas y separa películas, series y canales.
+- Reconoce series con nombres S01E02, 1x02 y "Temporada 1 Episodio 2".
+- Agrupa episodios por serie y temporada para la vista de Kino.
+- Resuelve el enlace original de cada película/episodio para que Kino intente reproducirlo.
+- Las listas de canales siguen usando el parser y reproductor nativos de Kino.
+- Comprobación manual de conectividad de cada lista.
 
-## Primera versión funcional en desarrollo
+## Límites importantes
 
-- Administrar hasta 20 fuentes M3U mediante el formulario de ajustes de Kino.
-- Guardar nombre, URL de lista y URL opcional de guía XMLTV por fuente.
-- Comprobar manualmente si cada servidor responde.
-- Entregar las listas a Kino para que descargue, agrupe y reproduzca sus canales.
-- Mantener el analizador y organizador local como base para futuras funciones VOD.
+- No todas las listas M3U incluyen VOD. Si una lista solo contiene canales, la búsqueda de películas/series no encontrará títulos.
+- La clasificación depende de los nombres, grupos y extensiones que entregue la fuente. Los enlaces .m3u8 no se consideran automáticamente películas: pueden ser HLS en vivo o VOD.
+- Para series se necesita que cada capítulo tenga un patrón de temporada/episodio reconocible. En esta primera versión no se infieren episodios a partir de estructuras propietarias.
+- La búsqueda descarga y analiza la lista en cada consulta; listas muy grandes o servidores lentos pueden tardar o fallar.
+- La reproducción depende de que Kino soporte el formato, host, autenticación y códecs del enlace. No se eluden DRM, geobloqueos ni controles de acceso.
+- Los resultados de la búsqueda VOD se limitan a los primeros 100 títulos.
+- Se requiere consentimiento de Kino para que el reproductor abra hosts de video externos (streamHosts: any).
 
-## Alcance siguiente
+## Privacidad
 
-- Importación de archivos locales, si la versión del host expone la API de archivos compatible.
-- Validación del formato y lectura detallada de metadatos M3U.
-- Estados persistentes por fuente e historial de comprobaciones.
-- Catálogo VOD para películas y series cuando las listas contengan metadatos compatibles.
-- Búsqueda unificada de canales, películas, series y eventos.
-
-## Módulos
-
-- `src/core/`: modelos y lógica de catálogo.
-- `src/m3u/`: parser M3U y normalización de metadatos.
-- `src/sources/`: lógica independiente de fuentes.
-- `src/kino/`: adaptador del plugin para Kino/Zuper TV.
-- `docs/`: decisiones técnicas.
-- `test/`: pruebas básicas.
-
-## Principios
-
-1. Sin servidor multimedia propio.
-2. No alojar, retransmitir ni redistribuir contenido.
-3. No eludir DRM, autenticación ni restricciones geográficas.
-4. No sobrescribir ni publicar las listas privadas del usuario.
-5. La comprobación de servidor solo indica conectividad HTTP; no garantiza que todos los canales funcionen ni que el contenido esté autorizado.
-6. No registrar URLs que contengan contraseñas o tokens.
+- Las URL de listas se guardan solo en los ajustes de la app; no se suben a este repositorio.
+- No se escriben URLs, tokens ni credenciales en logs.
+- No se alojan ni redistribuyen las listas.
 
 ## Instalación de prueba
 
-El repositorio debe ser público para que Kino pueda descargar el manifiesto y el archivo de entrada. Cuando esté listo, en Kino/Zuper TV se instalará desde:
+Kino necesita poder descargar el manifiesto y el archivo de entrada; el repositorio debe ser público para instalarlo directamente. Repositorio: `joselobocanegra86-maker/JLO-MAX-`.
 
-`joselobocanegra86-maker/JLO-MAX-`
-
-La versión actual es experimental y debe probarse en la aplicación antes de considerarla estable.
-
-## Documentación
-
-- [Kino: Canales en vivo y listas M3U](https://kinotvapp.github.io/kino-plugins/live-channels/)
-- [Kino: Formulario de ajustes](https://kinotvapp.github.io/kino-plugins/en/settings-form/)
-- [Kino: API](https://kinotvapp.github.io/kino-plugins/en/kino-api/)
+Esta versión es experimental y todavía requiere validación con el SDK de Kino y pruebas reales en Zuper TV.
