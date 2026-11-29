@@ -285,7 +285,7 @@ function xmlText(value) {
   return String(value || "")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .trim();
 }
@@ -301,7 +301,7 @@ function xmlAttribute(tag, name) {
 }
 
 function xmltvTime(value) {
-  const match = String(value || "").match(/^(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})?\\s*([+-]\\d{4}|Z)?$/);
+  const match = String(value || "").match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4}|Z)?$/);
   if (!match) return NaN;
   const [, y, mo, d, h, mi, sec = "00", zone = "+0000"] = match;
   const local = Date.UTC(Number(y), Number(mo)-1, Number(d), Number(h), Number(mi), Number(sec));
@@ -318,7 +318,7 @@ export async function guide({ channelIds, from, to }) {
   const sources = getSources();
   const bySource = new Map();
   for (const channelId of requested) {
-    const match = String(channelId).match(/^jlochannel-(\\d+)-(\\d+)$/);
+    const match = String(channelId).match(/^jlochannel-(\d+)-(\d+)$/);
     if (!match) continue;
     const sourceId = Number(match[1]);
     const index = Number(match[2]);
@@ -337,7 +337,7 @@ export async function guide({ channelIds, from, to }) {
       if (!response.ok) return [];
       const xml = response.text();
       const programmes = [];
-      const re = /<programme\\b([^>]*)>([\\s\\S]*?)<\\/programme>/gi;
+      const re = /<programme\b([^>]*)>([\s\S]*?)<\/programme>/gi;
       let match;
       while ((match = re.exec(xml)) !== null) {
         const tvgChannel = xmlAttribute(match[1], "channel");
