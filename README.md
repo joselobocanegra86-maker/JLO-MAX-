@@ -4,27 +4,32 @@ Plugin de entretenimiento para Zuper TV, construido sobre el ecosistema compatib
 
 ## Objetivo
 
-Permitir que cada usuario agregue sus propias listas M3U/M3U8 (por URL o archivo), valide su disponibilidad, lea sus metadatos y organice el contenido para buscar canales, películas, series y eventos deportivos.
+Permitir que cada usuario agregue sus propias listas M3U/M3U8 por URL, las revise y las organice en la pestaña En vivo de Kino. El usuario conserva el control de sus fuentes.
 
-JLO MAX no aloja ni distribuye señales. El usuario es responsable de contar con autorización para acceder al contenido de las fuentes que agrega.
+## Primera versión funcional en desarrollo
 
-## Alcance de la primera versión
+- Administrar hasta 20 fuentes M3U mediante el formulario de ajustes de Kino.
+- Guardar nombre, URL de lista y URL opcional de guía XMLTV por fuente.
+- Comprobar manualmente si cada servidor responde.
+- Entregar las listas a Kino para que descargue, agrupe y reproduzca sus canales.
+- Mantener el analizador y organizador local como base para futuras funciones VOD.
 
-- Registrar fuentes M3U/M3U8 por URL.
-- Diseñar el flujo de importación de archivos locales cuando el host lo permita.
-- Validar disponibilidad HTTP y reconocer errores de acceso, formato y conectividad.
-- Analizar etiquetas M3U/EXTINF y conservar los grupos originales.
-- Crear categorías normalizadas sin modificar la lista original.
-- Buscar y filtrar elementos por nombre, grupo y metadatos.
-- Mantener estado de cada fuente: pendiente, activa, intermitente o caída.
+## Alcance siguiente
 
-## Módulos previstos
+- Importación de archivos locales, si la versión del host expone la API de archivos compatible.
+- Validación del formato y lectura detallada de metadatos M3U.
+- Estados persistentes por fuente e historial de comprobaciones.
+- Catálogo VOD para películas y series cuando las listas contengan metadatos compatibles.
+- Búsqueda unificada de canales, películas, series y eventos.
 
-- `src/core/`: modelos y lógica independiente del host.
+## Módulos
+
+- `src/core/`: modelos y lógica de catálogo.
 - `src/m3u/`: parser M3U y normalización de metadatos.
-- `src/sources/`: registro y comprobación de fuentes.
+- `src/sources/`: lógica independiente de fuentes.
 - `src/kino/`: adaptador del plugin para Kino/Zuper TV.
-- `docs/`: decisiones técnicas y pruebas manuales.
+- `docs/`: decisiones técnicas.
+- `test/`: pruebas básicas.
 
 ## Principios
 
@@ -32,14 +37,19 @@ JLO MAX no aloja ni distribuye señales. El usuario es responsable de contar con
 2. No alojar, retransmitir ni redistribuir contenido.
 3. No eludir DRM, autenticación ni restricciones geográficas.
 4. No sobrescribir ni publicar las listas privadas del usuario.
-5. Las comprobaciones de disponibilidad no garantizan que el usuario tenga derecho de reproducción.
-6. Proteger URLs con credenciales y no incluirlas en logs.
+5. La comprobación de servidor solo indica conectividad HTTP; no garantiza que todos los canales funcionen ni que el contenido esté autorizado.
+6. No registrar URLs que contengan contraseñas o tokens.
 
-## Estado
+## Instalación de prueba
 
-**Fase 0 — Preparación del proyecto.** La primera entrega será el parser y organizador de listas, seguido por el adaptador compatible con el host.
+El repositorio debe ser público para que Kino pueda descargar el manifiesto y el archivo de entrada. Cuando esté listo, en Kino/Zuper TV se instalará desde:
+
+`joselobocanegra86-maker/JLO-MAX-`
+
+La versión actual es experimental y debe probarse en la aplicación antes de considerarla estable.
 
 ## Documentación
 
-- [Kino Plugin Developer Guide](https://kinotvapp.github.io/kino-plugins/)
-- [Kino Plugin Index](https://github.com/kinotvapp/kino-plugins)
+- [Kino: Canales en vivo y listas M3U](https://kinotvapp.github.io/kino-plugins/live-channels/)
+- [Kino: Formulario de ajustes](https://kinotvapp.github.io/kino-plugins/en/settings-form/)
+- [Kino: API](https://kinotvapp.github.io/kino-plugins/en/kino-api/)
