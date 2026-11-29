@@ -24,7 +24,7 @@ function classifyEntry(entry) {
   const episode = parseEpisodeName(name);
   const ext = extensionOf(entry.url);
   const seriesGroup = /series|temporada|episodio|tv shows|shows|anime/i.test(group);
-  const movieGroup = /pel[ií]culas?|movies?|films?|cine|vod movies/i.test(group);
+  const movieGroup = /pel[ií]culas?|movies?|films?|cine|vod/i.test(group);
   const liveGroup = /en vivo|live|iptv|canales?|channels?|deportes?|sports?|noticias?|radio/i.test(group);
   const videoFile = ["mp4","mkv","avi","mov","wmv","m4v","webm"].includes(ext);
   if (episode || seriesGroup) return { kind: "series", episode };
