@@ -132,10 +132,9 @@ export async function episodes(ref) {
 export async function resolve(ref) {
   const entry = await getEntry(ref);
   const url = entry.url;
-  if (!/^https:\/\//i.test(url)) throw kino.error("not_found", "Solo se admiten enlaces HTTPS en esta versión.");
-  const ext = url.split(/[?#]/)[0].split(".").pop().toLowerCase();
-  const mime = ext === "m3u8" ? "application/x-mpegURL" : ext === "mpd" ? "application/dash+xml" : undefined;
-  return { url, mime, label: entry.name || "Fuente de tu lista" };
+  if (!/^https?:\/\//i.test(url)) throw kino.error("not_found", "El enlace de video no tiene una dirección HTTP válida.");
+  // No fijamos mime: Kino detecta HLS, DASH o archivo según URL/contenido.
+  return { url, label: entry.name || "Fuente de tu lista" };
 }
 export async function liveCategories() {
   return getSources().map(source => ({ playlist: { url: source.url, format: "m3u", epg: source.epg ? { url: source.epg, format: "xmltv" } : undefined, refreshHours: 12 } }));
