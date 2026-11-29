@@ -256,7 +256,8 @@ function screenBody(state) {
     { type: "Card", variant: "filled", padding: 24, children: [
       screenText("JLO MAX  /  ENTRETENIMIENTO", "caption", "primary"),
       screenText("Tu próximo maratón empieza aquí.", "h2"),
-      screenText("Películas, series y televisión en un solo lugar.", "p", "muted")
+      screenText("Películas, series y televisión en un solo lugar.", "p", "muted"),
+      screenText(state.sourceCount ? state.sourceCount + " fuente(s) conectada(s) · " + state.itemCount + " títulos detectados" : "Agrega tu primera lista M3U para comenzar.", "caption", "muted")
     ] },
     { type: "TextField", key: "q", labelText: "Buscar películas, series o canales", labelTextEn: "Search movies, series or channels", onSubmitted: "search" },
     screenRail("Películas para descubrir", catalog.movies),
@@ -279,7 +280,6 @@ export async function screen({ state }) {
       ] }
     };
   }
-  const labels = { home: "Inicio", movies: "Películas", series: "Series", live: "En vivo", settings: "Ajustes" };
   return {
     type: "Scaffold",
     appBar: { type: "AppBar", title: "JLO MAX" },
@@ -324,11 +324,12 @@ export async function screenEvent({ name, value, state, lang }) {
     return { state: { query, results }, toast: results.length ? results.length + " resultado(s)" : "No encontramos coincidencias." };
   }
   if (name === "settingsSaved") {
-    return { state: { loaded: false, query: "", results: null }, toast: "Fuentes guardadas. Actualiza el catálogo al volver a Inicio." };
+    const entries = await loadAll();
+    return { state: { loaded: true, catalog: screenCatalog(entries), sourceCount: getSources().length, itemCount: entries.length, query: "", results: null, tab: "home" }, toast: "Fuentes guardadas. Catálogo actualizado." };
   }
   if (name === "checkSources") {
     const result = await action("checkSources");
-    return { toast: result && result.message ? result.message : "No se pudo comprobar las listas." };
+    return { toast: result && result.message ? String(result.message).slice(0, 300) : "No se pudo comprobar las listas." };
   }
   return null;
 }
