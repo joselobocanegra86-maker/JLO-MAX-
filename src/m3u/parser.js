@@ -10,8 +10,19 @@ function parseAttributes(header) {
   }
   return attributes;
 }
+function findExtInfComma(line) {
+  let quote = "";
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (quote) { if (char === quote) quote = ""; }
+    else if (char === '"' || char === "'") quote = char;
+    else if (char === ",") return i;
+  }
+  return -1;
+}
+
 function parseExtInf(line) {
-  const comma = line.indexOf(",");
+  const comma = findExtInfComma(line);
   const metadata = comma >= 0 ? line.slice(0, comma) : line;
   const displayName = comma >= 0 ? line.slice(comma + 1).trim() : "";
   const durationMatch = metadata.match(/^#EXTINF:\s*(-?\d+(?:\.\d+)?)/i);
