@@ -2,7 +2,7 @@
 
 Plugin de entretenimiento para Zuper TV/Kino. Prioriza películas y series; también entrega canales en vivo mediante el soporte M3U nativo de Kino.
 
-## Versión 0.3.4 — catálogo VOD experimental
+## Versión 0.3.5 — catálogo VOD experimental
 
 - Agrega hasta 20 listas M3U por URL HTTPS.
 - La búsqueda consulta las listas configuradas y separa películas, series y canales.
@@ -32,4 +32,4 @@ Plugin de entretenimiento para Zuper TV/Kino. Prioriza películas y series; tamb
 
 Kino necesita poder descargar el manifiesto y el archivo de entrada; el repositorio debe ser público para instalarlo directamente. Repositorio: `joselobocanegra86-maker/JLO-MAX-`.
 
-La validación automatizada con el SDK oficial de Kino ya está configurada en GitHub Actions. Aún falta comprobar el resultado de esa ejecución y hacer pruebas reales en Zuper TV.
+La validación automatizada con el SDK oficial de Kino está configurada en GitHub Actions, pero sus ejecuciones recientes terminaron antes de iniciar los pasos. Aún falta una ejecución verde y pruebas reales en Zuper TV.
