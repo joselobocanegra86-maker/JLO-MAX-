@@ -229,34 +229,34 @@ function screenBody(state) {
   const catalog = state.catalog || { movies: [], series: [], live: [] };
   if (state.query && state.results) {
     return [
-      screenText("RESULTADOS DE BÚSQUEDA", "overline", "muted"),
+      screenText("RESULTADOS DE BÚSQUEDA", "caption", "muted"),
       screenText("“" + state.query + "”", "h2"),
       screenGrid(state.results)
     ];
   }
   if (tab === "movies") {
-    return [screenText("PELÍCULAS", "overline", "muted"), screenText("Tu cine", "h2"), screenGrid(catalog.movies)];
+    return [screenText("PELÍCULAS", "caption", "muted"), screenText("Tu cine", "h2"), screenGrid(catalog.movies)];
   }
   if (tab === "series") {
-    return [screenText("SERIES", "overline", "muted"), screenText("Temporadas y episodios", "h2"), screenGrid(catalog.series)];
+    return [screenText("SERIES", "caption", "muted"), screenText("Temporadas y episodios", "h2"), screenGrid(catalog.series)];
   }
   if (tab === "live") {
-    return [screenText("TELEVISIÓN", "overline", "muted"), screenText("En vivo", "h2"), screenGrid(catalog.live)];
+    return [screenText("TELEVISIÓN", "caption", "muted"), screenText("En vivo", "h2"), screenGrid(catalog.live)];
   }
   if (tab === "settings") {
     return [
-      screenText("CONFIGURACIÓN", "overline", "muted"),
+      screenText("CONFIGURACIÓN", "caption", "muted"),
       screenText("Tus fuentes", "h2"),
-      screenText("Agrega hasta 20 listas M3U y una guía XMLTV opcional por fuente.", "body"),
+      screenText("Agrega hasta 20 listas M3U y una guía XMLTV opcional por fuente.", "p"),
       { type: "settings", keys: ["sources"], onSaved: "settingsSaved" },
       { type: "Button", labelText: "Comprobar mis listas", labelTextEn: "Check my playlists", icon: "refresh", onPressed: "checkSources" }
     ];
   }
   const children = [
     { type: "Card", variant: "filled", padding: 24, children: [
-      screenText("JLO MAX  /  ENTRETENIMIENTO", "overline", "primary"),
+      screenText("JLO MAX  /  ENTRETENIMIENTO", "caption", "primary"),
       screenText("Tu próximo maratón empieza aquí.", "h2"),
-      screenText("Películas, series y televisión en un solo lugar.", "body", "muted")
+      screenText("Películas, series y televisión en un solo lugar.", "p", "muted")
     ] },
     { type: "TextField", key: "q", labelText: "Buscar películas, series o canales", labelTextEn: "Search movies, series or channels", onSubmitted: "search" },
     screenRail("Películas para descubrir", catalog.movies),
@@ -282,7 +282,7 @@ export async function screen({ state }) {
   const labels = { home: "Inicio", movies: "Películas", series: "Series", live: "En vivo", settings: "Ajustes" };
   return {
     type: "Scaffold",
-    appBar: { type: "AppBar", title: "JLO MAX", subtitle: labels[tab] || "Entretenimiento" },
+    appBar: { type: "AppBar", title: "JLO MAX" },
     body: { type: "SingleChildScrollView", key: "jlo-body-" + tab, padding: { compact: 16, medium: 22, expanded: 28 }, gap: 16, children: screenBody(state) },
     bottomNavigationBar: {
       type: "NavigationBar",
@@ -292,7 +292,7 @@ export async function screen({ state }) {
         { key: "home", icon: "home", label: "Inicio" },
         { key: "movies", icon: "movie", label: "Películas" },
         { key: "series", icon: "tv", label: "Series" },
-        { key: "live", icon: "live_tv", label: "En vivo" },
+        { key: "live", icon: "bolt", label: "En vivo" },
         { key: "settings", icon: "settings", label: "Ajustes" }
       ]
     }
