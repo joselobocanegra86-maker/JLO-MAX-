@@ -181,7 +181,7 @@ export async function search(query) {
       const key = item.sourceId + ":" + titleKey(item.title);
       if (!unique.has(key)) {
         unique.set(key, {
-          id: "jlo-series:" + item.sourceId + ":" + encodeURIComponent(titleKey(item.title)),
+          id: "jloseries-" + item.sourceId + "-" + item.entryIndex,
           ref: "jlo-series:" + item.sourceId + ":" + encodeURIComponent(titleKey(item.title)),
           title: item.title,
           kind: "series",
@@ -192,7 +192,7 @@ export async function search(query) {
       }
     } else {
       unique.set(item.ref, {
-        id: item.ref,
+        id: "jlomovie-" + item.sourceId + "-" + item.entryIndex,
         ref: item.ref,
         title: item.title,
         kind: "movie",
@@ -204,8 +204,8 @@ export async function search(query) {
   }
 
   const preferred = request.type === "movie" || request.type === "series" ? request.type : "";
-  const results = Array.from(unique.values());
-  if (preferred) results.sort((a, b) => (a.kind === preferred ? 0 : 1) - (b.kind === preferred ? 0 : 1));
+  let results = Array.from(unique.values());
+  if (preferred) results = results.filter(item => item.kind === preferred);
   return results.slice(0, 100);
 }
 
