@@ -1,0 +1,93 @@
+/**
+ * JLO MAX — parser M3U básico.
+ *
+ * Sin red, sin reproducción y sin modificación de la lista original.
+ * Convierte líneas EXTINF + URI en registros normalizados.
+ */
+
+function parseAttributes(header) {
+  const attributes = {};
+  const expression = /([\w-]+)="([^"]*)"/g;
+  let match;
+
+  while ((match = expression.exec(header)) !== null) {
+    attributes[match[1]] = match[2];
+  }
+
+  return attributes;
+}
+
+function parseExtInf(line) {
+  const comma = line.indexOf(",");
+  const metadata = comma >= 0 ? line.slice(0, comma) : line;
+  const displayName = comma >= 0 ? line.slice(comma + 1).trim() : "";
+
+  const durationMatch = metadata.match(/^#EXTINF:\s*(-?\d+(?:\.\d+)?)/i);
+  const attributes = parseAttributes(metadata);
+
+  return {
+    duration: durationMatch ? Number(durationMatch[1]) : -1,
+    name: displayName || attributes["tvg-name"] || "",
+    tvgId: attributes["tvg-id"] || "",
+    tvgName: attributes["tvg-name"] || "",
+    tvgLogo: attributes["tvg-logo"] || "",
+    groupTitle: attributes["group-title"] || "",
+    language: attributes["tvg-language"] || "",
+    country: attributes["tvg-country"] || "",
+    rawAttributes: attributes,
+    rawExtInf: line
+  };
+}
+
+function parseM3U(input) {
+  if (typeof input !== "string") {
+    throw new TypeError("El contenido M3U debe ser texto.");
+  }
+
+  const lines = input.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const firstContentLine = lines.find(line => line.trim() !== "");
+
+  if (!firstContentLine || !firstContentLine.trim().startsWith("#EXTM3U")) {
+    throw new Error("La fuente no contiene una cabecera #EXTM3U válida.");
+  }
+
+  const entries = [];
+  let pending = null;
+
+  for (const originalLine of lines) {
+    const line = originalLine.trim();
+    if (!line) continue;
+
+    if (line.startsWith("#EXTINF:")) {
+      pending = parseExtInf(line);
+      continue;
+    }
+
+    if (line.startsWith("#")) {
+      // Conservamos metadatos adicionales comunes sin interpretarlos todavía.
+      if (pending) {
+        if (line.startsWith("#EXTVLCOPT:")) pending.extVlcOptions = (pending.extVlcOptions || []).concat(line);
+        else if (line.startsWith("#EXTGRP:")) pending.extGroup = line.slice(8).trim();
+      }
+      continue;
+    }
+
+    if (pending) {
+      entries.push({
+        ...pending,
+        url: line,
+        originalGroup: pending.groupTitle || pending.extGroup || "",
+        category: ""
+      });
+      pending = null;
+    }
+  }
+
+  return {
+    header: firstContentLine.trim(),
+    entries,
+    count: entries.length
+  };
+}
+
+module.exports = { parseM3U, parseExtInf };
