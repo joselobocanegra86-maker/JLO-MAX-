@@ -1,0 +1,54 @@
+{
+  "id": "jlo-max",
+  "name": "JLO MAX",
+  "version": "0.1.0",
+  "apiVersion": 3,
+  "entry": "plugin.js",
+  "description": "Organiza tus listas M3U/M3U8 y canales favoritos.",
+  "author": "joselobocanegra86-maker",
+  "homepage": "https://github.com/joselobocanegra86-maker/JLO-MAX-",
+  "hosts": [],
+  "capabilities": [
+    "home",
+    "resolve",
+    "channels"
+  ],
+  "liveStreamHosts": "any",
+  "categories": [
+    "live"
+  ],
+  "color": "#269FE8",
+  "settings": [
+    {
+      "key": "lista1",
+      "label": "Lista M3U 1",
+      "type": "url",
+      "hint": "Pega la dirección HTTPS de tu primera lista"
+    },
+    {
+      "key": "lista2",
+      "label": "Lista M3U 2",
+      "type": "url"
+    },
+    {
+      "key": "lista3",
+      "label": "Lista M3U 3",
+      "type": "url"
+    },
+    {
+      "key": "lista4",
+      "label": "Lista M3U 4",
+      "type": "url"
+    },
+    {
+      "key": "lista5",
+      "label": "Lista M3U 5",
+      "type": "url"
+    },
+    {
+      "key": "lista6",
+      "label": "Lista M3U 6",
+      "type": "url"
+    }
+  ]
+}
